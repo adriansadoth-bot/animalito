@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Explorador: Expedición Naturaleza</title>
+    <style>
+        :root {
+            --bg-dark: #0f1f15; /* Verde selva profundo */
+            --card-bg: rgba(26, 47, 34, 0.85); /* Contenedor hoja silvestre */
+            --nature-green: #2ecc71; /* Verde clorofila */
+            --bright-gold: #f1c40f; /* Oro natural */
+            --earth-brown: #8e44ad; /* Detalle madera/orquídea */
+            --neon-blue: #3498db; /* Azul agua cristalina */
+            --neon-coral: #e74c3c; /* Rojo alerta natural */
+            --text-light: #f1f8f4;
+            --theory-bg: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            /* Degradado que emula la luz solar filtrándose entre las hojas de la selva */
+            background-image: 
+                radial-gradient(at 10% 10%, rgba(46, 204, 113, 0.2) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(241, 196, 15, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* --- Interfaz General y Progreso --- */
+        header {
+            background: rgba(15, 31, 21, 0.95);
+            border-bottom: 3px solid var(--nature-green);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .logo-area h1 {
+            font-size: 1.4rem;
+            color: var(--bright-gold);
+            text-shadow: 0 0 8px rgba(241, 196, 15, 0.3);
+        }
+
+        .logo-area span {
+            font-size: 0.8rem;
+            color: #a3c2b0;
+            display: block;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .progress-bar-container {
+            width: 200px;
+            height: 12px;
+            background: #122419;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--nature-green), var(--bright-gold));
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
+        }
+
+        .stat-box {
+            font-size: 0.9rem;
+            background: rgba(255,255,255,0.05);
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- Bloques de Teoría y Enciclopedia --- */
+        .theory-block {
+            background: var(--theory-bg);
+            border-left: 4px solid var(--bright-gold);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .theory-block h3 {
+            color: var(--bright-gold);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .theory-block p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #d1e5db;
+        }
+
+        /* Tablas Comparativas */
+        .comp-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .comp-table th, .comp-table td {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            text-align: left;
+        }
+
+        .comp-table th {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--nature-green);
+        }
+
+        /* --- Enrutador de Misiones --- */
+        .mission-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+            min-height: calc(100vh - 160px);
+        }
+
+        .mission-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            backdrop-filter: blur(12px);
+            display: none;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .mission-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--nature-green);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .instructions {
+            color: var(--bright-gold);
+            margin-bottom: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        /* --- Misión 1: Escáner de Rayos X --- */
+        .scanner-layout {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .scan-subject {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            background: #122418;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.1);
+            cursor: crosshair;
+        }
+
+        .scan-layer {
+            z-index: 2;
+        }
+
+        .xray-layer {
+            z-index: 1;
+            filter: drop-shadow(0 0 8px var(--bright-gold));
+        }
+
+        .lens-overlay {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid var(--bright-gold);
+            box-shadow: 0 0 15px rgba(241,196,15,0.4), inset 0 0 15px rgba(241,196,15,0.4);
+            pointer-events: none;
+            z-index: 3;
+            transform: translate(-50%, -50%);
+            display: none;
+            background: rgba(241, 196, 15, 0.05);
+        }
+
+        /* --- Misión 2: Imágenes Flotantes --- */
+        .drag-zone {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .drop-target {
+            width: 48%;
+            min-height: 220px;
+            background: rgba(0,0,0,0.2);
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .drop-target.hovered-vert {
+            border-color: var(--nature-green);
+            background: rgba(46, 204, 113, 0.08);
+        }
+
+        .drop-target.hovered-invert {
+            border-color: var(--bright-gold);
+            background: rgba(241, 196, 15, 0.08);
+        }
+
+        .drop-target h3 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .drop-target.vert h3 { color: var(--nature-green); }
+        .drop-target.invert h3 { color: var(--bright-gold); }
+
+        .floating-items-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            min-height: 100px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+        }
+
+        .draggable-item {
+            padding: 10px 18px;
+            background: #223e2d;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 30px;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .draggable-item:active { cursor: grabbing; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating-items-container .draggable-item {
+            animation: float 4s ease-in-out infinite;
+        }
+        .floating-items-container .draggable-item:nth-child(even) {
+            animation-duration: 3.2s;
+        }
+
+        /* --- Misión 3: Esqueletos --- */
+        .matrix-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .feature-pool {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feature-card {
+            background: #223e2d;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--nature-green);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateX(5px);
+            background: #2c4f3a;
+        }
+
+        .target-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .slot-box {
+            background: rgba(0,0,0,0.2);
+            border: 1px dashed rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 90px;
+        }
+
+        /* --- Misión 4: Quiz --- */
+        .quiz-box {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .timer-bar-wrap {
+            width: 100%;
+            height: 6px;
+            background: #122419;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 100%;
+            background: var(--nature-green);
+            transition: width 1s linear, background-color 0.5s;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: #223e2d;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #2d523b;
+            border-color: var(--nature-green);
+        }
+
+        /* --- Misión 5: Zoom/Mitos --- */
+        .lab-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .microscope-view {
+            background: radial-gradient(circle, #244431 40%, #0c1710 100%);
+            border: 4px solid #2e543d;
+            border-radius: 50%;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.6);
+        }
+
+        .lens-content {
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            color: var(--bright-gold);
+        }
+
+        .case-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* --- Misión 6: Filogenia --- */
+        .tree-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .tree-nodes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .tree-branch {
+            background: #1b3324;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 110px;
+            text-align: center;
+        }
+
+        .tree-branch h4 {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            color: #a3c2b0;
+        }
+
+        /* --- Botones y Feedback --- */
+        .action-footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, var(--nature-green), #1b6339);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.5);
+        }
+
+        .next-btn:disabled {
+            background: #2d3748;
+            color: #718096;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .feedback-toast {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .feedback-toast.correct {
+            display: block;
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid var(--nature-green);
+            color: var(--nature-green);
+        }
+
+        .feedback-toast.incorrect {
+            display: block;
+            background: rgba(235, 76, 60, 0.15);
+            border: 1px solid var(--neon-coral);
+            color: var(--neon-coral);
+        }
+
+        /* --- Pantalla Certificado --- */
+        .cert-box {
+            border: 3px double var(--nature-green);
+            padding: 40px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(26,47,34,0.95) 0%, rgba(15,31,21,0.95) 1005);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(46,204,113,0.2);
+        }
+
+        .cert-box h2 {
+            font-size: 2.5rem;
+            color: var(--bright-gold);
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 768px) {
+            .matrix-container, .lab-layout, .tree-nodes {
+                grid-template-columns: 1fr;
+            }
+            .drag-zone {
+                flex-direction: column;
+            }
+            .drop-target { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>EXPEDICIÓN BIO-NATURALEZA</h1>
+            <span>Simulador de Anatomía Comparada</span>
+        </div>
+        <div class="stats-container">
+            <div>
+                <span style="font-size:0.8rem; color:#cbd5e0;">Progreso General</span>
+                <div class="progress-bar-container">
+                    <div id="progress-bar"></div>
+                </div>
+            </div>
+            <div class="stat-box">Misión: <span id="mission-num" style="color:var(--bright-gold); font-weight:bold;">1</span>/6</div>
+            <div class="stat-box">Puntos: <span id="score-val" style="color:var(--nature-green); font-weight:bold;">0</span></div>
+        </div>
+    </header>
+
+    <main class="mission-container">
+
+        <!-- MISIÓN 1: RAYOS X -->
+        <section id="mission-1" class="mission-card active">
+            <h2>Misión 1: Escáner de Estructura Interna</h2>
+            
+            <div class="theory-block">
+                <h3>🔍 Concepto Clave: Soporte Corporal</h3>
+                <p>La diferencia principal entre los animales no es el tamaño, sino cómo sostienen su cuerpo. Los <strong>Vertebrados</strong> poseen un eje interno central articulado llamado <strong>Columna Vertebral</strong>, hecha de vértebras óseas o cartilaginosas que protegen la médula espinal. Los <strong>Invertebrados</strong> carecen totalmente de esta estructura axial interna.</p>
+            </div>
+
+            <p class="instructions">INSTRUCCIONES: Pasa el mouse o tu dedo sobre los especímenes biológicos para activar el escáner de Rayos X. Descubre cuál posee la columna vertebral.</p>
+            
+            <div class="scanner-layout">
+                <div class="scan-subject" id="sub-vert">
+                    <svg class="scan-layer xray-layer" viewBox="0 0 100 100" width="100%" height="100%" style="position:absolute; display:none;">
+                        <path d="M20,50 Q40,45 80,48 M35,48 L32,75 M45,48 L45,75 M65,49 L68,75 M75,49 L78,75 M20,50 Q12,45 15,35" stroke="#f1c40f" stroke-width="2.5" fill="none" />
+                        <circle cx="16" cy="33" r="5" fill="none" stroke="#f1c40f" stroke-width="2"/>
+                        <text x="35" y="30" fill="#f1c40f" font-size="5">Endosqueleto Óseo</text>
+                    </svg>
+                    <svg class="scan-layer id-front" viewBox="0 0 100 100" width="100%" height="100%">
+                        <path d="M15,35 Q20,20 30,35 Q45,35 80,40 L85,75 L70,75 L65,55 L45,55 L40,75 L25,75 Z" fill="#2c3e50"/>
+                        <circle cx="22" cy="30" r="2" fill="#fff"/>
+                        <text x="35" y="90" fill="#fff" font-size="6">Espécimen Alfa (Perro)</text>
+                    </svg>
+                    <div class="lens-overlay"></div>
+                </div>
+
+                <div class="scan-subject" id="sub-invert">
+                    <svg class="scan-layer xray-layer" viewBox="0 0 100 100" width="100%" height="100%" style="position:absolute; display:none;">
+                        <path d="M30,30 L70,30 L75,70 L25,70 Z" fill="none" stroke="#2ecc71" stroke-width="2" stroke-dasharray="2"/>
+                        <text x="25" y="20" fill="#2ecc71" font-size="5">Exoesqueleto de Quitina</text>
+                        <text x="35" y="50" fill="#e74c3c" font-size="5">SIN COLUMNA</text>
+                    </svg>
+                    <svg class="scan-layer id-front" viewBox="0 0 100 100" width="100%" height="100%">
+                        <circle cx="50" cy="50" r="25" fill="#1e272c"/>
+                        <path d="M35,35 L20,20 M65,35 L80,20 M30,50 L15,50 M70,50 L85,50 M35,65 L20,80 M65,65 L80,80" stroke="#1e272c" stroke-width="4"/>
+                        <text x="35" y="90" fill="#fff" font-size="6">Espécimen Beta (Escarabajo)</text>
+                    </svg>
+                    <div class="lens-overlay"></div>
+                </div>
+            </div>
+
+            <div style="margin-top:25px; text-align:center;">
+                <p style="margin-bottom:15px; font-weight:bold;">¿Cuál espécimen es el VERTEBRADO?</p>
+                <button class="option-btn" onclick="checkM1('vert')" style="display:inline-block; margin-right:15px; width:150px; text-align:center;">Alfa</button>
+                <button class="option-btn" onclick="checkM1('invert')" style="display:inline-block; width:150px; text-align:center;">Beta</button>
+            </div>
+            
+            <div id="m1-toast" class="feedback-toast"></div>
+
+            <div class="action-footer">
+                <button class="next-btn" id="btn-m1" disabled onclick="changeMission(2)">Siguiente Misión</button>
+            </div>
+        </section>
+
+        <!-- MISIÓN 2: IMÁGENES FLOTANTES -->
+        <section id="mission-2" class="mission-card">
+            <h2>Misión 2: Clasificación de Campo</h2>
+            
+            <div class="theory-block">
+                <h3>📊 Comparación Directa de Grupos</h3>
+                <p>Dentro del reino animal, los taxónomos clasifican la biodiversidad según patrones evolutivos estructurales claros:</p>
+                <table class="comp-table">
+                    <thead>
+                        <tr>
+                            <th>Característica</th>
+                            <th>Vertebrados (Peces, Anfibios, Reptiles, Aves, Mamíferos)</th>
+                            <th>Invertebrados (Insectos, Moluscos, Cnidarios, etc.)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Soporte Óseo</strong></td>
+                            <td>Presente (Endosqueleto interno).</td>
+                            <td>Ausente (Cuerpo blando o Exoesqueleto).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Simetría</strong></td>
+                            <td>Estrictamente Bilateral.</td>
+                            <td>Bilateral, Radial (estrellas de mar) o Asimétrica.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Proporción Global</strong></td>
+                            <td>Apenas representan cerca del 5% de los animales.</td>
+                            <td>¡Son la inmensa mayoría! Cerca del 95% de las especies.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="instructions">INSTRUCCIONES: Arrastra las tarjetas de los animales hacia sus reinos correspondientes según tengan o no columna vertebral.</p>
+            
+            <div class="floating-items-container" id="items-pool-m2">
+                <div class="draggable-item" draggable="true" id="m2-1" data-type="vert">🐟 Tiburón</div>
+                <div class="draggable-item" draggable="true" id="m2-2" data-type="invert">🐙 Pulpo</div>
+                <div class="draggable-item" draggable="true" id="m2-3" data-type="vert">🦅 Águila</div>
+                <div class="draggable-item" draggable="true" id="m2-4" data-type="invert">🦋 Mariposa</div>
+                <div class="draggable-item" draggable="true" id="m2-5" data-type="vert">🐸 Rana</div>
+                <div class="draggable-item" draggable="true" id="m2-6" data-type="invert">🪼 Medusa</div>
+            </div>
+
+            <div class="drag-zone">
+                <div class="drop-target vert" id="target-vert" data-expect="vert">
+                    <h3>ZONA VERTEBRADOS</h3>
+                    <p style="font-size:0.8rem; color:#cbd5e0; margin-bottom:15px;">Soporte Óseo o Cartilaginoso</p>
+                </div>
+                <div class="drop-target invert" id="target-invert" data-expect="invert">
+                    <h3>ZONA INVERTEBRADOS</h3>
+                    <p style="font-size:0.8rem; color:#cbd5e0; margin-bottom:15px;">Sin Columna Vertebral</p>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="next-btn" id="btn-m2" disabled onclick="changeMission(3)">Siguiente Misión</button>
+            </div>
+        </section>
+
+        <!-- MISIÓN 3: ENDO VS EXO -->
+        <section id="mission-3" class="mission-card">
+            <h2>Misión 3: El Dilema del Esqueleto</h2>
+            
+            <div class="theory-block">
+                <h3>🛡️ Endosqueleto vs. Exoesqueleto</h3>
+                <p>Los animales resuelven la necesidad de protección y movimiento de dos maneras biomecánicas opuestas:</p>
+                <p style="margin-top:5px;">• <strong>Endosqueleto:</strong> Armazón interno vivo. Crece de manera coordinada con los músculos y órganos, permitiendo tamaños masivos (como las ballenas o elefantes).</p>
+                <p style="margin-top:5px;">• <strong>Exoesqueleto:</strong> Armadura exterior sin vida. Protege como un escudo contra depredadores y la deshidratación, pero limita el tamaño porque no crece; el animal debe cambiarlo periódicamente mediante la <strong>muda</strong>.</p>
+            </div>
+
+            <p class="instructions">INSTRUCCIONES: Vincula las propiedades adaptativas haciendo clic en la característica y luego en el contenedor correcto.</p>
+            
+            <div class="matrix-layout matrix-container">
+                <div class="feature-pool" id="m3-pool">
+                    <div class="feature-card" data-target="endo" id="f1">Crece de forma continua junto al organismo</div>
+                    <div class="feature-card" data-target="exo" id="f2">Obliga al animal a mudar de piel para crecer (Ecdisis)</div>
+                    <div class="feature-card" data-target="endo" id="f3">Permite alcanzar grandes tamaños corporales</div>
+                    <div class="feature-card" data-target="exo" id="f4">Formado por armaduras externas rígidas (Quitina/Conchas)</div>
+                </div>
+                <div class="target-slots">
+                    <div class="slot-box" id="slot-endo" data-type="endo">
+                        <h4 style="color:var(--nature-green); margin-bottom:10px;">Ventajas del Endosqueleto</h4>
+                    </div>
+                    <div class="slot-box" id="slot-exo" data-type="exo">
+                        <h4 style="color:var(--bright-gold); margin-bottom:10px;">Propiedades del Exoesqueleto</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="next-btn" id="btn-m3" disabled onclick="changeMission(4)">Siguiente Misión</button>
+            </div>
+        </section>
+
+        <!-- MISIÓN 4: QUIZ -->
+        <section id="mission-4" class="mission-card">
+            <h2>Misión 4: Desafío de Adaptación Fisiológica</h2>
+            
+            <div class="theory-block">
+                <h3>🧠 Fisiología Avanzada para Estudiantes</h3>
+                <p>Las diferencias van más allá de la estructura: el <strong>sistema nervioso</strong> de los vertebrados es dorsal y corre dentro de la columna vertebrada, mientras que en la mayoría de los invertebrados complejos es ventral (corre por el vientre). Además, sus métodos de respiración cambian radicalmente según el entorno y el espacio disponible en sus cuerpos.</p>
+            </div>
+
+            <p class="instructions">INSTRUCCIONES: Responde las preguntas de selección crítica sobre el funcionamiento biológico del cuerpo animal.</p>
+            
+            <div class="quiz-box">
+                <div class="timer-bar-wrap"><div class="timer-bar" id="q-timer"></div></div>
+                <h3 id="quiz-question" style="margin-bottom:20px;">Cargando pregunta...</h3>
+                <div class="options-grid" id="quiz-options"></div>
+            </div>
+
+            <div class="action-footer">
+                <button class="next-btn" id="btn-m4" disabled onclick="changeMission(5)">Siguiente Misión</button>
+            </div>
+        </section>
+
+        <!-- MISIÓN 5: ZOOM Y LAB -->
+        <section id="mission-5" class="mission-card">
+            <h2>Misión 5: Laboratorio de Mitos Biológicos</h2>
+            
+            <div class="theory-block">
+                <h3>🔬 Rompiendo Errores Comunes en Biología</h3>
+                <p>En la naturaleza existen casos de estudio fascinantes que confunden a los investigadores novatos. Recuerda siempre que el término "Vertebrado" se refiere a la presencia de un eje esquelético cordado central, sin importar si este es duro como el calcio o flexible como el tejido cartilaginoso.</p>
+            </div>
+
+            <p class="instructions">INSTRUCCIONES: Analiza los casos especiales bajo nuestro lente virtual y decide si la afirmación es Verdadera o Falsa.</p>
+            
+            <div class="lab-layout">
+                <div class="case-selector">
+                    <button class="option-btn" id="c1-btn" onclick="loadCase(1)">Muestra 1: El Tiburón Blanco</button>
+                    <button class="option-btn" id="c2-btn" onclick="loadCase(2)">Muestra 2: El Pulpo Gigante</button>
+                </div>
+                <div style="text-align:center;">
+                    <div class="microscope-view">
+                        <div class="lens-content" id="micro-lens">Selecciona una muestra para enfocar</div>
+                    </div>
+                    <p id="case-statement" style="margin:20px 0; font-style:italic; color:#cbd5e0;"></p>
+                    <div id="case-actions" style="display:none; gap:10px; justify-content:center;">
+                        <button class="option-btn" onclick="answerCase(true)" style="width:100px; text-align:center;">Verdadero</button>
+                        <button class="option-btn" onclick="answerCase(false)" style="width:100px; text-align:center;">Falso</button>
+                    </div>
+                    <div id="m5-toast" class="feedback-toast"></div>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="next-btn" id="btn-m5" disabled onclick="changeMission(6)">Siguiente Misión</button>
+            </div>
+        </section>
+
+        <!-- MISIÓN 6: FILOGENIA -->
+        <section id="mission-6" class="mission-card">
+            <h2>Misión 6: El Árbol de la Vida Evolutivo</h2>
+            
+            <div class="theory-block">
+                <h3>🌿 Taxonomía y Filogenia de los Clados</h3>
+                <p>El estudio filogenético nos enseña que los animales evolucionaron ramificándose a partir de ancestros comunes. Los vertebrados se consolidan firmemente dentro del filo de los <strong>Cordados</strong>, divididos en 5 clases tradicionales, mientras que los invertebrados se dispersan a través de decenas de filos independientes como los <em>Artrópodos, Moluscos y Cnidarios</em>.</p>
+            </div>
+
+            <p class="instructions">INSTRUCCIONES: Conecta los taxones de la clasificación en sus ramas correctas de la filogenia.</p>
+            
+            <div class="tree-layout">
+                <div class="floating-items-container" id="m6-pool">
+                    <div class="draggable-item" draggable="true" id="m6-1" data-group="vert">Mamíferos y Aves</div>
+                    <div class="draggable-item" draggable="true" id="m6-2" data-group="invert">Artrópodos (Insectos)</div>
+                    <div class="draggable-item" draggable="true" id="m6-3" data-group="vert">Anfibios y Peces</div>
+                    <div class="draggable-item" draggable="true" id="m6-4" data-group="invert">Moluscos y Cnidarios</div>
+                </div>
+
+                <div class="tree-nodes">
+                    <div class="tree-branch" data-group="vert">
+                        <h4>Subfilo Vertebrata A</h4>
+                        <div class="slot-target" style="min-height:50px; border:1px dashed #333;"></div>
+                    </div>
+                    <div class="tree-branch" data-group="vert">
+                        <h4>Subfilo Vertebrata B</h4>
+                        <div class="slot-target" style="min-height:50px; border:1px dashed #333;"></div>
+                    </div>
+                    <div class="tree-branch" data-group="invert">
+                        <h4>Invertebrados Estructurales</h4>
+                        <div class="slot-target" style="min-height:50px; border:1px dashed #333;"></div>
+                    </div>
+                    <div class="tree-branch" data-group="invert">
+                        <h4>Invertebrados Blandos</h4>
+                        <div class="slot-target" style="min-height:50px; border:1px dashed #333;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="next-btn" id="btn-m6" disabled onclick="showCertification()">Finalizar Simulación</button>
+            </div>
+        </section>
+
+        <!-- PANTALLA FINAL: CERTIFICADO -->
+        <section id="mission-final" class="mission-card">
+            <div class="cert-box">
+                <h2>¡EXPEDICIÓN COMPLETADA!</h2>
+                <p style="font-size:1.2rem; margin-bottom:10px;">El estudiante ha demostrado maestría en</p>
+                <h3 style="color:var(--bright-gold); font-size:1.8rem; margin-bottom:20px;">Anatomía Comparada de Vertebrados e Invertebrados</h3>
+                <p style="margin-bottom:30px; color:#cbd5e0;">Puntaje de Éxito de Análisis de Campo: <span id="final-score" style="font-weight:bold; color:var(--nature-green)">0</span> puntos</p>
+                <div style="border-top:1px solid rgba(255,255,255,0.2); padding-top:20px;">
+                    <span style="font-size:0.9rem; color:#a3c2b0; display:block; margin-bottom:20px;">Validación de Logro de Exploración de Campo Terminado</span>
+                    <button class="next-btn" onclick="window.location.reload()">Reiniciar Simulador</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Estado General de la Aplicación ---
+        const gameState = {
+            score: 0,
+            currentMission: 1,
+            m2Placed: 0,
+            m2Total: 6,
+            m3SelectedCard: null,
+            m3Placed: 0,
+            m3Total: 4,
+            m4CurrentIdx: 0,
+            m5Done: [false, false],
+            m6Placed: 0,
+            m6Total: 4
+        };
+
+        function updateUI() {
+            document.getElementById('score-val').innerText = gameState.score;
+            document.getElementById('mission-num').innerText = gameState.currentMission;
+            const progress = ((gameState.currentMission - 1) / 6) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function changeMission(target) {
+            document.querySelector(`.mission-card.active`).classList.remove('active');
+            gameState.currentMission = target;
+            document.getElementById(`mission-${target}`).classList.add('active');
+            updateUI();
+            if(target === 4) startQuiz();
+        }
+
+        // --- MISIÓN 1: LÓGICA DE ESCÁNER ---
+        function initScanner(subjectId) {
+            const subject = document.getElementById(subjectId);
+            const lens = subject.querySelector('.lens-overlay');
+            const xray = subject.querySelector('.xray-layer');
+
+            const handleMove = (e) => {
+                const rect = subject.getBoundingClientRect();
+                let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+
+                if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+                    lens.style.display = 'block';
+                    lens.style.left = `${x}px`;
+                    lens.style.top = `${y}px`;
+                    xray.style.display = 'block';
+                    xray.style.clipPath = `circle(60px at ${x}px ${y}px)`;
+                } else {
+                    lens.style.display = 'none';
+                    xray.style.display = 'none';
+                }
+            };
+
+            subject.addEventListener('mousemove', handleMove);
+            subject.addEventListener('touchmove', handleMove);
+            subject.addEventListener('mouseleave', () => {
+                lens.style.display = 'none';
+                xray.style.display = 'none';
+            });
+        }
+        initScanner('sub-vert');
+        initScanner('sub-invert');
+
+        function checkM1(choice) {
+            const toast = document.getElementById('m1-toast');
+            if(choice === 'vert') {
+                toast.className = "feedback-toast correct";
+                toast.innerText = "¡Excelente! El Espécimen Alfa (Perro) posee un endosqueleto óseo articulado con columna vertebral axial.";
+                gameState.score += 100;
+                document.getElementById('btn-m1').removeAttribute('disabled');
+            } else {
+                toast.className = "feedback-toast incorrect";
+                toast.innerText = "Incorrecto. El Espécimen Beta (Escarabajo) posee protección externa de quitina y carece de soporte interno óseo.";
+            }
+            updateUI();
+        }
+
+        // --- MISIÓN 2: DRAG AND DROP ---
+        const itemsM2 = document.querySelectorAll('#items-pool-m2 .draggable-item');
+        const targetsM2 = document.querySelectorAll('.drop-target');
+
+        itemsM2.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', e.target.id);
+            });
+            item.addEventListener('touchstart', (e) => {
+                item.classList.add('dragging-touch');
+            });
+        });
+
+        targetsM2.forEach(target => {
+            target.addEventListener('dragover', (e) => e.preventDefault());
+            target.addEventListener('dragenter', () => {
+                target.classList.add(target.dataset.expect === 'vert' ? 'hovered-vert' : 'hovered-invert');
+            });
+            target.addEventListener('dragleave', () => {
+                target.classList.remove('hovered-vert', 'hovered-invert');
+            });
+            target.addEventListener('drop', (e) => {
+                e.preventDefault();
+                target.classList.remove('hovered-vert', 'hovered-invert');
+                const itemId = e.dataTransfer.getData('text/plain');
+                const draggedElement = document.getElementById(itemId);
+                
+                if(draggedElement && draggedElement.dataset.type === target.dataset.expect) {
+                    target.appendChild(draggedElement);
+                    draggedElement.setAttribute('draggable', 'false');
+                    draggedElement.style.animation = 'none';
+                    gameState.score += 50;
+                    gameState.m2Placed++;
+                    if(gameState.m2Placed === gameState.m2Total) {
+                        document.getElementById('btn-m2').removeAttribute('disabled');
+                    }
+                    updateUI();
+                }
+            });
+        });
+
+        // --- MISIÓN 3: MATRIZ DE PROPIEDADES ---
+        const fCards = document.querySelectorAll('.feature-card');
+        const sBoxes = document.querySelectorAll('.slot-box');
+
+        fCards.forEach(card => {
+            card.addEventListener('click', () => {
+                fCards.forEach(c => c.style.borderColor = 'var(--nature-green)');
+                card.style.borderColor = 'var(--bright-gold)';
+                gameState.m3SelectedCard = card;
+            });
+        });
+
+        sBoxes.forEach(box => {
+            box.addEventListener('click', () => {
+                if(gameState.m3SelectedCard) {
+                    if(gameState.m3SelectedCard.dataset.target === box.dataset.type) {
+                        box.appendChild(gameState.m3SelectedCard);
+                        gameState.m3SelectedCard.style.pointerEvents = 'none';
+                        gameState.m3SelectedCard.style.borderColor = 'var(--nature-green)';
+                        gameState.m3SelectedCard = null;
+                        gameState.score += 50;
+                        gameState.m3Placed++;
+                        if(gameState.m3Placed === gameState.m3Total) {
+                            document.getElementById('btn-m3').removeAttribute('disabled');
+                        }
+                        updateUI();
+                    } else {
+                        gameState.m3SelectedCard.style.borderColor = 'var(--neon-coral)';
+                    }
+                }
+            });
+        });
+
+        // --- MISIÓN 4: QUIZ TÁCTICO ---
+        const quizData = [
+            {
+                q: "¿Qué componente define estructuralmente a los vertebrados frente a los invertebrados?",
+                o: ["El cordón nervioso dorsal protegido por vértebras", "La capacidad de locomoción activa", "La respiración por estructuras pulmonares", "La presencia de un sistema circulatorio cerrado"],
+                a: 0
+            },
+            {
+                q: "Los artrópodos dominan en cantidad de especies. ¿Cuál es su cubierta protectora?",
+                o: ["Una túnica celular celulósica", "Un exoesqueleto endurecido con quitina", "Una concha de carbonato de calcio estructural", "Una epidermis hidrofóbica simple"],
+                a: 1
+            }
+        ];
+
+        let quizTimer = null;
+        function startQuiz() {
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if(gameState.m4CurrentIdx >= quizData.length) {
+                document.getElementById('btn-m4').removeAttribute('disabled');
+                return;
+            }
+            
+            const qData = quizData[gameState.m4CurrentIdx];
+            document.getElementById('quiz-question').innerText = qData.q;
+            const optionsBox = document.getElementById('quiz-options');
+            optionsBox.innerHTML = '';
+
+            qData.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => evalAnswer(idx);
+                optionsBox.appendChild(btn);
+            });
+
+            let timeLeft = 100;
+            const timerBar = document.getElementById('q-timer');
+            clearInterval(quizTimer);
+            quizTimer = setInterval(() => {
+                timeLeft -= 5;
+                timerBar.style.width = `${timeLeft}%`;
+                if(timeLeft <= 0) {
+                    clearInterval(quizTimer);
+                    evalAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        function evalAnswer(chosenIdx) {
+            clearInterval(quizTimer);
+            const correctIdx = quizData[gameState.m4CurrentIdx].a;
+            if(chosenIdx === correctIdx) {
+                gameState.score += 150;
+            }
+            gameState.m4CurrentIdx++;
+            showQuestion();
+            updateUI();
+        }
+
+        // --- MISIÓN 5: CASOS DE ESTUDIO ---
+        const cases = {
+            1: { name: "Carcharodon carcharias", statement: "El tiburón no posee huesos verdaderos sino cartílago, por ende es un animal invertebrado.", correct: false, info: "Falso. Es un pez condrictio, un vertebrado con columna vertebral cartilaginosa." },
+            2: { name: "Octopus vulgaris", statement: "El pulpo carece por completo de caparazón o esqueleto, lo que le permite una flexibilidad biomecánica extrema.", correct: true, info: "Verdadero. Es un molusco cefalópodo totalmente libre de estructuras rígidas de soporte." }
+        };
+        let currentCaseIdx = null;
+
+        function loadCase(id) {
+            currentCaseIdx = id;
+            document.getElementById('micro-lens').innerText = cases[id].name;
+            document.getElementById('case-statement').innerText = cases[id].statement;
+            document.getElementById('case-actions').style.display = 'flex';
+            document.getElementById('m5-toast').style.display = 'none';
+        }
+
+        function answerCase(ans) {
+            const toast = document.getElementById('m5-toast');
+            if(ans === cases[currentCaseIdx].correct) {
+                toast.className = "feedback-toast correct";
+                gameState.score += 100;
+                gameState.m5Done[currentCaseIdx - 1] = true;
+            } else {
+                toast.className = "feedback-toast incorrect";
+            }
+            toast.innerText = cases[currentCaseIdx].info;
+            
+            if(gameState.m5Done[0] && gameState.m5Done[1]) {
+                document.getElementById('btn-m5').removeAttribute('disabled');
+            }
+            updateUI();
+        }
+
+        // --- MISIÓN 6: FILOGENIA FINAL ---
+        const itemsM6 = document.querySelectorAll('#m6-pool .draggable-item');
+        const branchesM6 = document.querySelectorAll('.tree-branch');
+
+        itemsM6.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', e.target.id);
+            });
+        });
+
+        branchesM6.forEach(branch => {
+            branch.addEventListener('dragover', (e) => e.preventDefault());
+            branch.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const itemId = e.dataTransfer.getData('text/plain');
+                const element = document.getElementById(itemId);
+                
+                if(element && element.dataset.group === branch.dataset.group) {
+                    branch.querySelector('.slot-target').appendChild(element);
+                    element.setAttribute('draggable', 'false');
+                    gameState.score += 100;
+                    gameState.m6Placed++;
+                    if(gameState.m6Placed === gameState.m6Total) {
+                        document.getElementById('btn-m6').removeAttribute('disabled');
+                    }
+                    updateUI();
+                }
+            });
+        });
+
+        function showCertification() {
+            document.querySelector(`.mission-card.active`).classList.remove('active');
+            document.getElementById('mission-final').classList.add('active');
+            document.getElementById('final-score').innerText = gameState.score;
+            gameState.currentMission = 6;
+            updateUI();
+            document.getElementById('progress-bar').style.width = '100%';
+        }
+    </script>
+</body>
+</html>
